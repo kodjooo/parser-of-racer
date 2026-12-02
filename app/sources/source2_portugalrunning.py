@@ -68,7 +68,7 @@ def _calendar_events(page, calendar_url, today, logger):
         initial.append(page.wait_for_event('response', predicate=lambda r: 'evo-ajax=eventon_init_load' in r.url))
     if initial[-1].status != 200:
         raise ValueError('Public calendar initialization failed')
-    initial[-1].finished()
+    initial[-1].body()
     page.wait_for_timeout(300)
     page.locator('#prSegmentJumperBtn').evaluate('n=>n.click()')
     page.wait_for_function("document.querySelector('#prCalendarJumper').style.display === 'block'")
