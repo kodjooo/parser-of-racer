@@ -125,6 +125,7 @@ def main() -> int:
                     config.opencage_delay_sec,
                     known_index,
                     logger,
+                    calendar_url=config.source2_url,
                 )
             except Exception as exc:  # noqa: BLE001
                 logger.exception("Ошибка источника portugalrunning.com: %s", exc)

@@ -20,6 +20,7 @@
 """
 
 import re
+import html
 import unicodedata
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
@@ -127,7 +128,7 @@ def normalize_event_name(name: str) -> str:
     пунктуацию/пробелы. Год (цифры) СОХРАНЯЕТСЯ — категория C: «Trail X 2025» и
     «Trail X 2026» остаются разными.
     """
-    folded = unicodedata.normalize("NFKD", name)
+    folded = unicodedata.normalize("NFKD", html.unescape(name))
     folded = folded.encode("ascii", "ignore").decode("ascii")
     folded = folded.lower()
     folded = re.sub(r"[^a-z0-9]+", " ", folded)

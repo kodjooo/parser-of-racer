@@ -30,7 +30,7 @@ def collect(source, config):
             if source=='pt_calendar':
                 values=scrape_source1(context,config.source1_url,config.source1_event_links,config.source1_next_button_selector,config.source1_coords_selector,config.source1_detail_links,config.timeout_ms,config.max_pagination_pages,config.opencage_base_url,config.opencage_api_key,config.opencage_delay_sec,logger)
             else:
-                values=scrape_source2(context,config.source2_rest_url,config.source2_export_base,config.source2_ical_key,config.source2_event_links,config.timeout_ms,config.opencage_base_url,config.opencage_api_key,config.opencage_delay_sec,known,logger)
+                values=scrape_source2(context,config.source2_rest_url,config.source2_export_base,config.source2_ical_key,config.source2_event_links,config.timeout_ms,config.opencage_base_url,config.opencage_api_key,config.opencage_delay_sec,known,logger,calendar_url=config.source2_url)
         finally:context.close();browser.close()
     return [dict(country=country,source=label,url=v[0],coords=v[1],name=v[2] if len(v)>2 else '',date='',city='',region='',_source_id=source) for v in values.values()]
 
