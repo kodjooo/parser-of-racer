@@ -1,0 +1,54 @@
+{
+  "date_moscow": "2026-12-02",
+  "tested_commit": "042b924",
+  "tests_passed": 107,
+  "backup_directory": "/home/developer/racefinder-validation/calendar-recovery-20261202",
+  "source_listing": {
+    "pages": 46,
+    "all_cards": 541,
+    "pt_cards": 473,
+    "other_countries": 68
+  },
+  "audit": {
+    "history_entries_before": 2933,
+    "history_entries_after": 3188,
+    "all_previous_history_values_preserved": true,
+    "legacy_history_preserved": true,
+    "portugal_running_snapshot_unchanged": true,
+    "main_races_unchanged": true,
+    "calendar_collected": 473,
+    "missing_counts": {
+      "Portugal": 451,
+      "Spain": 2039
+    },
+    "missing_rows": 2490,
+    "missing_sheet_matches_deduplication": true,
+    "remaining_unnotified_same_snapshot": 0,
+    "errors": {
+      "pt_running": "portugalrunning.com: сбор завершился с кодом 1"
+    },
+    "pt_notified_name_keys": 468
+  },
+  "telegram": {
+    "delivered": {
+      "message_id": 112610,
+      "date_utc": "2026-12-02T14:47:42+00:00",
+      "matching_messages": 1
+    },
+    "new_notifications": 255,
+    "by_country": {
+      "Portugal": 201,
+      "Spain": 54
+    },
+    "unnotified_on_same_snapshot_after_delivery": 0,
+    "daily_digest_date_preserved": true
+  },
+  "unchanged": {
+    ".env": true,
+    "app/sources/source2_portugalrunning.py": true,
+    "data/unified/schedule.json": true,
+    "publisher_head_unchanged": true
+  },
+  "next_schedule_moscow": "2026-12-03 00:15",
+  "source2_status": "Unchanged; HTTP 403; previous snapshot retained"
+}
