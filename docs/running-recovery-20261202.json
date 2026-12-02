@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-02",
+  "scope": "Portugal Running monitor only; publisher, RACES and DEV unchanged",
+  "code_commit": "702c9fc",
+  "tests_passed": 114,
+  "public_calendar": {
+    "months": 13,
+    "unique_events": 546,
+    "portugal": 475,
+    "foreign_excluded": 71,
+    "known_filtered": 241,
+    "collected_candidates": 234,
+    "candidate_coordinates_missing": 0
+  },
+  "predeployment_projection": {
+    "source2_rows_after_cross_source_dedup": 3,
+    "unique_pt_names_and_event_keys": true
+  },
+  "verification_status": "completed_and_deployed",
+  "validation": {
+    "normal_unified_run_exit_code": 0,
+    "final_source_only_refresh_exit_code": 0,
+    "final_source_warnings": 0,
+    "final_sources": {
+      "pt_calendar": 473,
+      "pt_running": 234,
+      "es_life": 1853,
+      "es_rock": 355
+    },
+    "errors": {},
+    "missing_rows": 2296,
+    "missing_by_country": {
+      "Portugal": 257,
+      "Spain": 2039
+    },
+    "missing_matches_pipeline": true,
+    "unique_portuguese_names": true,
+    "main_races_unchanged": true,
+    "publisher_head_unchanged": "a74fb294d63c3fbbc95f6dd47b2c8306acc1c37d"
+  },
+  "history": {
+    "entries_before": 3188,
+    "entries_after": 3189,
+    "all_previous_values_preserved": true,
+    "legacy_history_preserved": true,
+    "remaining_unnotified_same_snapshot": 0
+  },
+  "telegram": {
+    "message_id": 112614,
+    "matching_messages": 1,
+    "new_events": 1,
+    "delivered_at_utc": "2026-12-02T16:19:52+00:00",
+    "daily_gate_preserved": true
+  },
+  "runtime": {
+    "env_unchanged": true,
+    "schedule_unchanged": true,
+    "next_run_moscow": "2026-12-03T00:15:00+03:00",
+    "restart_policy": "unless-stopped",
+    "image": "sha256:04f8fe81caa7b4ad08592d8c6a26152214cc470c8b7a2682d58ccd7f935571af"
+  },
+  "transfer_recovery": {
+    "initial_slow_pages": 2,
+    "public_page_checks_seconds": [
+      0.71,
+      0.14
+    ],
+    "mitigation": "HTML Accept header, gzip/deflate and one retry; final complete source refresh succeeded",
+    "other_source_snapshots_preserved_during_refresh": true
+  },
+  "evidence_directory": "/home/developer/racefinder-validation/running-recovery-20261202"
+}
