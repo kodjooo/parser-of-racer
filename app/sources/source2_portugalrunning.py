@@ -143,20 +143,26 @@ class _PublicLinks(HTMLParser):
 
 
 def _public_registration(context, url, logger):
-    try:
-        response = context.request.get(url)
-        if response.status != 200:
-            raise ValueError(f'HTTP {response.status}')
-        parser = _PublicLinks()
-        parser.feed(response.text())
-        candidate = registration_url(parser.links, url)
-        parts = urlsplit(candidate)
-        # https://race.example и https://race.example/ — одна страница регистрации.
-        return urlunsplit(parts._replace(path=parts.path or '/'))
-    except Exception as exc:
-        # Карточка календаря остаётся действительным источником при сбое сайта регистрации.
-        logger.warning('source2 public registration unavailable: %s (%s)', url, exc)
-        return url
+    for attempt in range(2):
+        try:
+            # Не запрашиваем br: у отдельных кэшированных страниц зависает передача тела.
+            response = context.request.get(url, headers={
+                'Accept': 'text/html,application/xhtml+xml', 'Accept-Encoding': 'gzip, deflate',
+            })
+            if response.status != 200:
+                raise ValueError(f'HTTP {response.status}')
+            parser = _PublicLinks()
+            parser.feed(response.text())
+            candidate = registration_url(parser.links, url)
+            parts = urlsplit(candidate)
+            # https://race.example и https://race.example/ — одна страница регистрации.
+            return urlunsplit(parts._replace(path=parts.path or '/'))
+        except Exception as exc:
+            if attempt == 0:
+                continue
+            # В журнал не выводятся заголовки и cookie из подробного исключения браузера.
+            logger.warning('source2 public registration unavailable: %s (%s)', url, str(exc).splitlines()[0])
+    return url
 
 
 def scrape_source2(

@@ -110,7 +110,25 @@ def test_registration_root_url_matches_existing_sheet_url():
         status = 200
         def text(self): return '<a href="https://race.example">Inscreve-te</a>'
     class Request:
-        def get(self, url): return Response()
+        def get(self, url, **kwargs): return Response()
     class Context: request = Request()
     url = _public_registration(Context(), 'https://www.portugalrunning.com/eventos/race/', logging.getLogger())
     assert normalize_url(url) == normalize_url('https://race.example/')
+
+
+def test_registration_retries_transient_response_with_supported_encoding():
+    import logging
+    from app.sources.source2_portugalrunning import _public_registration
+    calls = []
+    class Response:
+        status = 200
+        def text(self): return '<a href="https://race.example">Inscreve-te</a>'
+    class Request:
+        def get(self, url, **kwargs):
+            assert kwargs['headers']['Accept-Encoding'] == 'gzip, deflate'
+            calls.append(url)
+            if len(calls) == 1: raise TimeoutError('temporary body timeout')
+            return Response()
+    class Context: request = Request()
+    assert _public_registration(Context(), 'https://www.portugalrunning.com/eventos/race/', logging.getLogger()) == 'https://race.example/'
+    assert len(calls) == 2
