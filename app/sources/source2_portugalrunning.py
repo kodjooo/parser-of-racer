@@ -4,6 +4,7 @@ import html
 import logging
 import re
 from html.parser import HTMLParser
+from urllib.parse import urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 from playwright.sync_api import BrowserContext
 from app.integrations.geocode import format_coordinates, geocode_location_portugal
@@ -148,7 +149,10 @@ def _public_registration(context, url, logger):
             raise ValueError(f'HTTP {response.status}')
         parser = _PublicLinks()
         parser.feed(response.text())
-        return registration_url(parser.links, url)
+        candidate = registration_url(parser.links, url)
+        parts = urlsplit(candidate)
+        # https://race.example и https://race.example/ — одна страница регистрации.
+        return urlunsplit(parts._replace(path=parts.path or '/'))
     except Exception as exc:
         # Карточка календаря остаётся действительным источником при сбое сайта регистрации.
         logger.warning('source2 public registration unavailable: %s (%s)', url, exc)

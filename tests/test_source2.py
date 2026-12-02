@@ -100,3 +100,17 @@ def test_entity_name_migration_preserves_notification_history():
     assert state['notified'] == before['notified']
     assert state['pt_notified_names']['paris 038 londres 2026'] == before['pt_notified_names']['paris 038 londres 2026']
     assert not was_notified(dict(old, name='Paris & Londres 2027', url='https://new.test/race'), state)
+
+
+def test_registration_root_url_matches_existing_sheet_url():
+    import logging
+    from app.sources.source2_portugalrunning import _public_registration
+    from app.integrations.url_normalize import normalize_url
+    class Response:
+        status = 200
+        def text(self): return '<a href="https://race.example">Inscreve-te</a>'
+    class Request:
+        def get(self, url): return Response()
+    class Context: request = Request()
+    url = _public_registration(Context(), 'https://www.portugalrunning.com/eventos/race/', logging.getLogger())
+    assert normalize_url(url) == normalize_url('https://race.example/')
