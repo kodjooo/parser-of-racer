@@ -53,6 +53,28 @@ def load_state(path):
     return {'schema': 1, 'notified': {}, 'legacy_notified': {'pt': {}, 'es': {}}, 'sources': {}}
 
 
+def pt_name_key(event):
+    import re
+    name = event.get('name') or ''
+    if event.get('country') == 'Portugal' and re.search(r'20\d{2}', name):
+        return normalize_event_name(name)
+    return ''
+
+
+def remember_pt_notification(event, state, metadata):
+    key = pt_name_key(event)
+    if key:
+        state.setdefault('pt_notified_names', {}).setdefault(key, dict(metadata))
+
+
+def seed_pt_notification_names(state):
+    """Индексируем только уже доставленные PT-события, сохраняя исходные ключи."""
+    events = [e for source in state.get('sources', {}).values() for e in source.get('events', [])]
+    for event in events + state.get('legacy_rows', []):
+        if pt_name_key(event) and was_notified(event, state):
+            remember_pt_notification(event, state, {'recovered_from_existing_history': True})
+
+
 def was_notified(event, state):
     for url in [event['url']] + identity_urls(event):
         if event_key(dict(event, url=url)) in state.get('notified', {}):
@@ -60,8 +82,9 @@ def was_notified(event, state):
     country = 'es' if event['country'] == 'Spain' else 'pt'
     old = state.get('legacy_notified', {}).get(country, {})
     # Старые PT-ключи не содержали даты; сохраняем их прежнюю семантику.
-    return any(normalize_url(value) in old or (normalize_url(value) + '|' + event.get('date', '')) in old
-               for value in [event['url']] + identity_urls(event))
+    return (bool(pt_name_key(event) and pt_name_key(event) in state.get('pt_notified_names', {}))
+            or any(normalize_url(value) in old or (normalize_url(value) + '|' + event.get('date', '')) in old
+               for value in [event['url']] + identity_urls(event)))
 
 
 def collect_worker(source, timeout):
@@ -177,6 +200,7 @@ def _run_unified(config):
     timeout = int(os.getenv('SOURCE_TIMEOUT_SEC','3600'))
     if timeout <= 0: raise ValueError('SOURCE_TIMEOUT_SEC должен быть положительным')
     state = load_state(config.state_path)
+    seed_pt_notification_names(state)
     credentials = Credentials.from_service_account_file(config.google_credentials_path,
         scopes=['https://spreadsheets.google.com/feeds','https://www.googleapis.com/auth/drive'])
     book = gspread.authorize(credentials).open_by_key(config.sheet_id)
@@ -210,7 +234,10 @@ def _run_unified(config):
             send_message(config.telegram_api_id,config.telegram_api_hash,config.telegram_session_path,
                 config.telegram_session_string,config.telegram_target,
                 digest_message(events,new,errors,f'https://docs.google.com/spreadsheets/d/{config.sheet_id}/edit#gid={gid}',local_date),logger)
-            for event in new: state['notified'][event_key(event)]={'last_notified_at':now,'source':event['source']}
+            for event in new:
+                metadata = {'last_notified_at': now, 'source': event['source']}
+                state['notified'][event_key(event)] = metadata
+                remember_pt_notification(event, state, metadata)
             state['last_digest_date']=local_date
             atomic_json(config.state_path,state);report['telegram_sent']=True
         except Exception:
